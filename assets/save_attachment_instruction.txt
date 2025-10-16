@@ -1,0 +1,7 @@
+The actual KAB.png image was provided as an attachment to this request.
+
+Place the provided image file into this folder with the name: KAB.png
+
+Path: C:\xampp\htdocs\Kabale Class\assets\KAB.png
+
+If you need to programmatically save it, you can open this project in VS Code and add the image file there.
