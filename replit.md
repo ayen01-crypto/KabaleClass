@@ -46,7 +46,7 @@ The project originally used MySQL but has been converted to SQLite for the Repli
 - Invitation system for students and lecturers
 
 ## Recent Changes
-- **Nov 27, 2025**: Initial Replit setup
+- **Nov 27, 2025**: Initial Replit setup and fixes
   - Installed PHP 8.4 with required extensions (PDO, MySQL, PostgreSQL, SQLite, mbstring, curl, openssl)
   - Converted MySQL database to SQLite
   - Created router.php for PHP built-in server
@@ -54,6 +54,10 @@ The project originally used MySQL but has been converted to SQLite for the Repli
   - Installed Composer and PHPMailer dependencies
   - Created coordinator seed account
   - Fixed asset paths (removed `/Kabale Class/` prefix from header.php, dashboard.php, and app.js)
+  - Added faculties table with 8 faculties and 92 courses from Kabale University
+  - Fixed undefined array key warnings in dashboard.php with proper isset() checks
+  - Created blog tables (blogs, blog_categories, blog_category_assignments)
+  - Fixed SQLite compatibility: replaced MySQL's NOW() with CURRENT_TIMESTAMP in API endpoints
 
 ## Architecture
 - **Frontend**: PHP with custom CSS (assets/style.css)
