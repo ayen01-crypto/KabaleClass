@@ -1,0 +1,7 @@
+modules = ["php-8.2", "web", "nodejs-20"]
+[agent]
+expertMode = true
+
+[nix]
+channel = "stable-25_05"
+packages = ["php84", "php84Extensions.pdo", "php84Extensions.pdo_mysql", "php84Extensions.pdo_pgsql", "php84Extensions.pdo_sqlite", "php84Extensions.mbstring", "php84Extensions.curl", "php84Extensions.openssl", "php84Packages.composer"]
