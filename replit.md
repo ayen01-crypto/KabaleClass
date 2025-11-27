@@ -74,5 +74,28 @@ The project originally used MySQL but has been converted to SQLite for the Repli
 ## Development
 The application runs on PHP's built-in development server configured to listen on 0.0.0.0:5000. The workflow "Start PHP Server" automatically starts the server.
 
+## Email System
+The application includes an automated email service with the following features:
+
+### Auto Email Sending:
+- **Registration Confirmation**: Sent when users register
+- **Announcement Notifications**: Sent to affected students/lecturers
+- **Lecture Reminders**: Sent before scheduled lectures
+- **Invitation Emails**: Sent to invited students/lecturers
+- **Attendance Reminders**: Sent to encourage attendance marking
+- **Password Reset**: Sent for account recovery
+
+### Email Configuration:
+- Uses PHPMailer with SMTP support
+- Fallback to PHP mail() if SMTP unavailable
+- Configure SMTP in `config.local.php` under the `smtp` key
+- Email templates with HTML formatting
+- Email queue table for tracking and scheduling
+
+### Services Available:
+- `EmailService` class in `includes/EmailService.php`
+- Auto-send announcements API at `/api/auto_send_announcements.php`
+- Email logging in notifications table
+
 ## Deployment
-Not yet configured. The application is ready for deployment configuration.
+Deployment is configured and ready. Use the Publish button in Replit to make your app live.
