@@ -1,0 +1,29 @@
+# PHP
+/vendor/
+composer.phar
+composer.lock
+*.log
+
+# Database
+database.sqlite
+*.db
+*.sql.bak
+
+# Config files with sensitive data
+config.local.php
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary files
+/tmp/
+*.tmp
+*.cache
