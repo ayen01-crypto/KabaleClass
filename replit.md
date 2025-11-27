@@ -15,7 +15,8 @@ KabaleClass is a PHP-based academic management system for Kabale University. It 
 ### Database
 The project originally used MySQL but has been converted to SQLite for the Replit environment. The database file is located at `database.sqlite` and contains the following tables:
 - users
-- courses
+- programmes (92 academic programmes for registration)
+- courses (semester-based course offerings)
 - lectures
 - attendance
 - announcements
@@ -23,6 +24,8 @@ The project originally used MySQL but has been converted to SQLite for the Repli
 - course_enrollments
 - invites
 - blog_posts
+- faculties
+- blog_categories
 
 ### Key Files
 - `router.php` - PHP built-in server router for handling requests
@@ -46,18 +49,21 @@ The project originally used MySQL but has been converted to SQLite for the Repli
 - 8 Faculties with 92 programmes (pre-defined, assigned at registration)
 
 ## Recent Changes
-- **Nov 27, 2025**: Initial Replit setup and fixes
-  - Installed PHP 8.4 with required extensions (PDO, MySQL, PostgreSQL, SQLite, mbstring, curl, openssl)
+- **Nov 27, 2025**: Complete Replit setup
+  - Installed PHP 8.4 with required extensions (PDO, SQLite, mbstring, curl, openssl)
   - Converted MySQL database to SQLite
   - Created router.php for PHP built-in server
   - Set up workflow to run on port 5000
   - Installed Composer and PHPMailer dependencies
   - Created coordinator seed account
-  - Fixed asset paths (removed `/Kabale Class/` prefix from header.php, dashboard.php, and app.js)
-  - Added faculties table with 8 faculties and 92 courses from Kabale University
-  - Fixed undefined array key warnings in dashboard.php with proper isset() checks
+  - Fixed asset paths (removed `/Kabale Class/` prefix)
+  - Added faculties table (8 faculties)
+  - Added programmes table with 92 academic programmes (assigned at registration)
+  - Created courses table for semester-based course offerings
+  - Fixed undefined array key warnings with proper isset() checks
   - Created blog tables (blogs, blog_categories, blog_category_assignments)
-  - Fixed SQLite compatibility: replaced MySQL's NOW() with CURRENT_TIMESTAMP in API endpoints
+  - Fixed SQLite compatibility: replaced MySQL's NOW() with CURRENT_TIMESTAMP
+  - Removed unnecessary coordinator course management (programmes assigned at registration)
 
 ## Architecture
 - **Frontend**: PHP with custom CSS (assets/style.css)
