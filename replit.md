@@ -13,19 +13,17 @@ KabaleClass is a PHP-based academic management system for Kabale University. It 
 - **Dependencies**: PHPMailer for email functionality
 
 ### Database
-The project originally used MySQL but has been converted to SQLite for the Replit environment. The database file is located at `database.sqlite` and contains the following tables:
-- users
-- programmes (92 academic programmes for registration)
-- courses (semester-based course offerings)
-- lectures
-- attendance
-- announcements
-- notifications
-- course_enrollments
-- invites
-- blog_posts
-- faculties
-- blog_categories
+The project uses SQLite for the Replit environment. The database file is located at `database.sqlite` and contains:
+- **users** - Student, lecturer, coordinator accounts
+- **faculties** - 8 faculties at Kabale University
+- **courses** - 84 academic programmes (linked to faculties)
+- **lectures** - Class schedules and timetables
+- **attendance** - Student attendance tracking
+- **announcements** - Programme-specific and university-wide announcements
+- **notifications** - Email notification log
+- **course_enrollments** - Student course assignments
+- **invites** - Invitation tokens for students/lecturers
+- **blog_posts** - University news and articles
 
 ### Key Files
 - `router.php` - PHP built-in server router for handling requests
@@ -45,7 +43,15 @@ The project originally used MySQL but has been converted to SQLite for the Repli
 - Email notifications (PHPMailer with SMTP support)
 - Blog system for university news
 - Invitation system for students and lecturers
-- 8 Faculties with 92 programmes (pre-defined, assigned at registration)
+- **8 Faculties with 84 programmes** - Pre-defined, assigned at registration
+  - Faculty of Agriculture and Environmental Sciences (8 programmes)
+  - Faculty of Economics and Management Science (15 programmes)
+  - Faculty of Social Sciences (10 programmes)
+  - Faculty of Science (7 programmes)
+  - Faculty of Computing, Library and Information Science (11 programmes)
+  - Faculty of Engineering, Technology, Applied Design & Fine Art (11 programmes)
+  - Faculty of Education (10 programmes)
+  - School of Medicine (12 programmes)
 
 ## Recent Changes
 - **Nov 27, 2025**: Complete Replit setup & Registration System Refactor
@@ -93,8 +99,8 @@ The project originally used MySQL but has been converted to SQLite for the Repli
 ## Architecture
 - **Frontend**: PHP with custom CSS (assets/style.css), AJAX for dynamic dropdowns
 - **Backend**: PHP with PDO for database access
-- **Database**: SQLite (8 faculties, 92 programmes, courses table)
-- **Email**: PHPMailer (optional, falls back to PHP mail())
+- **Database**: SQLite (8 faculties, 84 programmes, fully organized by faculty)
+- **Email**: PHPMailer with optional SMTP configuration
 
 ## Key API Endpoints
 - `GET /api/get_programmes_by_faculty.php?faculty_id=X` - Returns programmes for selected faculty (AJAX cascading dropdowns)
