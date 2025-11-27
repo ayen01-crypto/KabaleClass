@@ -9,15 +9,15 @@ $user = $_SESSION['user'];
 
 // Get user's course information
 $courseInfo = null;
-if ($user['role'] === 'student' && $user['course_id']) {
+if ($user['role'] === 'student' && isset($user['course_id']) && $user['course_id']) {
     $stmt = $pdo->prepare('SELECT * FROM courses WHERE course_id = ?');
     $stmt->execute([$user['course_id']]);
     $courseInfo = $stmt->fetch();
-} elseif ($user['role'] === 'lecturer' && $user['course_id']) {
+} elseif ($user['role'] === 'lecturer' && isset($user['course_id']) && $user['course_id']) {
     $stmt = $pdo->prepare('SELECT * FROM courses WHERE course_id = ?');
     $stmt->execute([$user['course_id']]);
     $courseInfo = $stmt->fetch();
-} elseif ($user['role'] === 'coordinator' && $user['coordinator_course_id']) {
+} elseif ($user['role'] === 'coordinator' && isset($user['coordinator_course_id']) && $user['coordinator_course_id']) {
     $stmt = $pdo->prepare('SELECT * FROM courses WHERE course_id = ?');
     $stmt->execute([$user['coordinator_course_id']]);
     $courseInfo = $stmt->fetch();
@@ -35,9 +35,9 @@ require __DIR__ . '/includes/header.php';
             <?php if ($courseInfo): ?>
                 <div style="margin-top: 1rem; padding: 1rem; background: var(--border-light); border-radius: var(--radius-md); display: inline-block;">
                     <strong>Course:</strong> <?php echo htmlspecialchars($courseInfo['course_code'] . ' - ' . $courseInfo['course_name']); ?>
-                    <?php if ($user['role'] === 'student'): ?>
+                    <?php if ($user['role'] === 'student' && isset($user['year_of_study'])): ?>
                         | <strong>Year:</strong> <?php echo htmlspecialchars($user['year_of_study']); ?>
-                    <?php elseif ($user['role'] === 'coordinator'): ?>
+                    <?php elseif ($user['role'] === 'coordinator' && isset($user['coordinator_year'])): ?>
                         | <strong>Coordinating Year:</strong> <?php echo htmlspecialchars($user['coordinator_year']); ?>
                     <?php endif; ?>
                 </div>
