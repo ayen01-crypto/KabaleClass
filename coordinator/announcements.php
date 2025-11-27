@@ -1,36 +1,40 @@
 <?php
 require __DIR__ . '/../includes/db.php';
-require __DIR__ . '/../includes/mailer.php';
+require __DIR__ . '/../includes/EmailService.php';
 ensure_session();
 if (!is_logged_in() || $_SESSION['user']['role'] !== 'coordinator') { header('Location: ../login.php'); exit; }
+
+$config = require __DIR__ . '/../config.php';
+$emailService = new EmailService($pdo, $config);
 
 $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $title = trim($_POST['title'] ?? '');
   $message = trim($_POST['message'] ?? '');
-  $target_course = $_POST['target_course'] ?: null;
+  $target_programme = $_POST['target_programme'] ?: null;
   if ($title === '' || $message === '') $errors[] = 'Title and message are required.';
   if (!$errors) {
-    $ins = $pdo->prepare('INSERT INTO announcements (title,message,coordinator_id,target_course_id) VALUES (?,?,?,?)');
-    $ins->execute([$title,$message,$_SESSION['user']['id'],$target_course]);
+    $ins = $pdo->prepare('INSERT INTO announcements (title,message,coordinator_id,target_programme_id) VALUES (?,?,?,?)');
+    $ins->execute([$title,$message,$_SESSION['user']['id'],$target_programme]);
 
-    $subject = '[KabaleClass] ' . $title;
-    $body = nl2br(htmlspecialchars($message)) . '<br><br>Best regards,<br>Coordinator';
-    $stmtNotif = $pdo->prepare('INSERT INTO notifications (recipient_email,subject,body,sent_at) VALUES (?,?,?,NOW())');
-
-    if ($target_course) {
-      // notify enrolled students only
-      $q = $pdo->prepare('SELECT u.email FROM course_enrollments e JOIN users u ON e.student_id = u.user_id WHERE e.course_id = ?');
-      $q->execute([$target_course]);
-      $users = $q->fetchAll();
+    // Get recipients based on programme
+    if ($target_programme) {
+      // Send to students in this programme
+      $q = $pdo->prepare('SELECT u.email, u.name FROM users u WHERE u.role = "student" AND u.programme_id = ?');
+      $q->execute([$target_programme]);
     } else {
-      // notify all users
-      $users = $pdo->query("SELECT email,name FROM users WHERE email LIKE '%@kab.ac.ug'")->fetchAll();
+      // Send to all students
+      $q = $pdo->query("SELECT u.email, u.name FROM users u WHERE u.role = 'student'");
     }
+    $users = $q->fetchAll();
+    
+    // Get coordinator name
+    $coord = $pdo->prepare('SELECT name FROM users WHERE user_id = ?');
+    $coord->execute([$_SESSION['user']['id']]);
+    $coord_info = $coord->fetch();
+    
     foreach ($users as $u) {
-      $email = $u['email'];
-      $ok = send_mail($email, $subject, $body);
-      $stmtNotif->execute([$email,$subject,$message]);
+      $emailService->sendAnnouncementEmail($u['email'], $title, $message, $coord_info['name']);
     }
     header('Location: announcements.php?ok=1'); exit;
   }
@@ -46,10 +50,10 @@ require __DIR__ . '/../includes/header.php';
   <form method="post">
     <label>Title: <input name="title" required></label>
     <label>Message: <textarea name="message" rows="6" required></textarea></label>
-    <label>Target Course: <select name="target_course">
-      <option value="">All</option>
-      <?php $courses = $pdo->query('SELECT course_id,course_code,course_name FROM courses ORDER BY course_code')->fetchAll(); foreach ($courses as $c): ?>
-        <option value="<?php echo $c['course_id']; ?>"><?php echo htmlspecialchars($c['course_code'].' - '.$c['course_name']); ?></option>
+    <label>Target Programme/Class: <select name="target_programme">
+      <option value="">All Students</option>
+      <?php $programmes = $pdo->query('SELECT programme_id, course_code, course_name FROM programmes ORDER BY course_code')->fetchAll(); foreach ($programmes as $p): ?>
+        <option value="<?php echo $p['programme_id']; ?>"><?php echo htmlspecialchars($p['course_code'].' - '.$p['course_name']); ?></option>
       <?php endforeach; ?>
     </select></label>
     <button type="submit">Post Announcement</button>

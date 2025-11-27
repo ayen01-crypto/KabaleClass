@@ -32,12 +32,12 @@ try {
         throw new Exception('Announcement not found');
     }
     
-    // Get recipients
+    // Get recipients based on programme
     $recipients = [];
-    if ($announcement['target_course_id']) {
-        // Send to course enrollees
-        $stmt = $pdo->prepare('SELECT DISTINCT u.email, u.name FROM course_enrollments ce JOIN users u ON ce.student_id = u.user_id WHERE ce.course_id = ?');
-        $stmt->execute([$announcement['target_course_id']]);
+    if ($announcement['target_programme_id']) {
+        // Send to students in this programme
+        $stmt = $pdo->prepare('SELECT DISTINCT u.email, u.name FROM users u WHERE u.role = "student" AND u.programme_id = ?');
+        $stmt->execute([$announcement['target_programme_id']]);
         $recipients = $stmt->fetchAll();
     } else {
         // Send to all students
