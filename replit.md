@@ -53,6 +53,7 @@ The project originally used MySQL but has been converted to SQLite for the Repli
   - Set up workflow to run on port 5000
   - Installed Composer and PHPMailer dependencies
   - Created coordinator seed account
+  - Fixed asset paths (removed `/Kabale Class/` prefix from header.php, dashboard.php, and app.js)
 
 ## Architecture
 - **Frontend**: PHP with custom CSS (assets/style.css)

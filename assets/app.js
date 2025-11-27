@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
   async function load() {
     try {
-      const res = await fetch('/Kabale Class/api/upcoming_lectures.php');
+      const res = await fetch('/api/upcoming_lectures.php');
       if (!res.ok) throw new Error('Network response was not ok');
       const data = await res.json();
       render(data);

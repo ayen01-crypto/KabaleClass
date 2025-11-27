@@ -149,6 +149,6 @@ require __DIR__ . '/includes/header.php';
             <a href="logout.php" class="btn btn-secondary">Sign Out</a>
         </div>
     </div>
-    <script src="/Kabale Class/assets/app.js"></script>
+    <script src="/assets/app.js"></script>
 </main>
 <?php require __DIR__ . '/includes/footer.php'; ?>
