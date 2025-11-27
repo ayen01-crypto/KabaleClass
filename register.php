@@ -26,6 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
     $role = $_POST['role'] ?? 'student';
+    $faculty_id = !empty($_POST['faculty_id']) ? (int)$_POST['faculty_id'] : null;
     $course_id = !empty($_POST['programme_id']) ? (int)$_POST['programme_id'] : null;
     $coordinator_course_id = !empty($_POST['coordinator_course_id']) ? (int)$_POST['coordinator_course_id'] : null;
     $coordinator_year = !empty($_POST['coordinator_year']) ? (int)$_POST['coordinator_year'] : null;
@@ -41,6 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     // Validate based on role
     if ($role === 'student') {
+        if (!$faculty_id) $errors[] = 'Please select your faculty.';
         if (!$course_id) $errors[] = 'Please select your programme of study.';
     } elseif ($role === 'coordinator') {
         if (!$coordinator_course_id) $errors[] = 'Please select the course you will coordinate.';
@@ -149,22 +151,22 @@ require __DIR__ . '/includes/header.php';
                 <!-- Student Fields -->
                 <div id="student-fields" class="role-specific-fields">
                     <div class="form-group">
+                        <label for="faculty_id">Faculty</label>
+                        <select id="faculty_id" name="faculty_id" onchange="loadProgrammesByFaculty()" required>
+                            <option value="">Select your faculty...</option>
+                            <?php foreach ($faculties as $f): ?>
+                                <option value="<?php echo $f['faculty_id']; ?>" 
+                                        <?php echo (($_POST['faculty_id'] ?? '') == $f['faculty_id']) ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($f['name']); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
                         <label for="programme_id">Programme of Study</label>
                         <select id="programme_id" name="programme_id" required>
                             <option value="">Select your programme...</option>
-                            <?php
-                            try {
-                                $programmes = $pdo->query('SELECT course_id, course_code, course_name FROM courses ORDER BY course_code')->fetchAll();
-                                foreach ($programmes as $p):
-                            ?>
-                                <option value="<?php echo $p['course_id']; ?>" 
-                                        <?php echo (($_POST['programme_id'] ?? '') == $p['course_id']) ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($p['course_code'] . ' - ' . $p['course_name']); ?>
-                                </option>
-                            <?php 
-                                endforeach;
-                            } catch (Exception $e) {}
-                            ?>
                         </select>
                     </div>
                 </div>
@@ -284,6 +286,40 @@ function toggleRoleFields() {
     } else if (role === 'lecturer') {
         lecturerFields.style.display = 'block';
     }
+}
+
+function loadProgrammesByFaculty() {
+    const facultyId = document.getElementById('faculty_id').value;
+    const programmeSelect = document.getElementById('programme_id');
+    
+    if (!facultyId) {
+        programmeSelect.innerHTML = '<option value="">Select your programme...</option>';
+        return;
+    }
+    
+    fetch(`api/get_programmes_by_faculty.php?faculty_id=${facultyId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                programmeSelect.innerHTML = '<option value="">Error loading programmes</option>';
+                return;
+            }
+            programmeSelect.innerHTML = '<option value="">Select your programme...</option>';
+            if (data.length === 0) {
+                programmeSelect.innerHTML += '<option disabled>No programmes available for this faculty</option>';
+            } else {
+                data.forEach(prog => {
+                    const option = document.createElement('option');
+                    option.value = prog.course_id;
+                    option.textContent = prog.course_code + ' - ' + prog.course_name;
+                    programmeSelect.appendChild(option);
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            programmeSelect.innerHTML = '<option value="">Error loading programmes</option>';
+        });
 }
 
 document.addEventListener('DOMContentLoaded', function() {

@@ -72,17 +72,23 @@ The project originally used MySQL but has been converted to SQLite for the Repli
 
 ## Registration & Student Enrolment
 
-**Student Registration Flow:**
-- Select Faculty, then Programme (cascading dropdown)
+**Student Registration Flow (Refactored - Nov 27):**
+- **Step 1:** Select Faculty
+- **Step 2:** Select Programme of Study (cascading dropdown - programmes filter by selected faculty)
 - NO course selection during registration
 - Courses are managed by Coordinators and Lecturers
 - Students enroll in courses after registration (coordinator assigns)
 
 **Student Data:**
 - Role-based registration: Student, Lecturer, Coordinator
-- Students store: name, email, password, role, programme_id
+- Students store: name, email, password, role, faculty_id, programme_id
 - Lecturers store: faculty, department, course_unit, handling_year
 - Coordinators manage: course assignments and semester structure
+
+**How It Works:**
+1. Student selects Faculty → AJAX loads programmes for that faculty
+2. Student selects Programme → Stored as their course_id and programme_id
+3. No automatic course enrollment - Coordinator manages course assignments later
 
 ## Architecture
 - **Frontend**: PHP with custom CSS (assets/style.css), AJAX for dynamic dropdowns
@@ -91,7 +97,9 @@ The project originally used MySQL but has been converted to SQLite for the Repli
 - **Email**: PHPMailer (optional, falls back to PHP mail())
 
 ## Key API Endpoints
-- `GET /api/get_programmes_by_faculty.php?faculty_id=X` - Returns programmes for a faculty (used for cascading dropdowns)
+- `GET /api/get_programmes_by_faculty.php?faculty_id=X` - Returns programmes for selected faculty (AJAX cascading dropdowns)
+  - Example: `/api/get_programmes_by_faculty.php?faculty_id=1`
+  - Returns: `[{course_id, course_code, course_name}, ...]`
 - `GET /api/upcoming_lectures.php` - Returns upcoming lectures
 - `GET /api/auto_send_announcements.php` - Sends queued announcements
 
