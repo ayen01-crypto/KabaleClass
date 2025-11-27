@@ -109,13 +109,16 @@ class EmailService {
     
     // Template: Announcement
     private function announcementTemplate($vars) {
+        $title = $vars['title'] ?? 'New Announcement';
+        $lecturer = $vars['lecturer'] ?? 'KabaleClass';
+        $message = $vars['message'] ?? 'You have a new announcement.';
         return "
         <html>
         <body style='font-family: Arial, sans-serif; color: #333;'>
-            <h2 style='color: #1e40af;'>{$vars['title']}</h2>
-            <p><strong>From:</strong> {$vars['lecturer']}</p>
+            <h2 style='color: #1e40af;'>{$title}</h2>
+            <p><strong>From:</strong> {$lecturer}</p>
             <div style='background-color: #f5f5f5; padding: 15px; border-left: 4px solid #1e40af; margin: 20px 0;'>
-                {$vars['message']}
+                {$message}
             </div>
             <p><a href='https://kabaleclass.replit.dev/dashboard.php' style='color: #1e40af;'>View on Dashboard</a></p>
             <footer style='margin-top: 30px; color: #666; font-size: 12px;'>
@@ -127,15 +130,19 @@ class EmailService {
     
     // Template: Lecture Reminder
     private function lectureReminderTemplate($vars) {
+        $course_code = $vars['course_code'] ?? 'Course';
+        $course_name = $vars['course_name'] ?? 'Lecture';
+        $date_time = $vars['date_time'] ?? 'TBD';
+        $room = $vars['room'] ?? 'TBD';
         return "
         <html>
         <body style='font-family: Arial, sans-serif; color: #333;'>
             <h2 style='color: #1e40af;'>Lecture Reminder</h2>
             <p>You have an upcoming lecture:</p>
             <div style='background-color: #f0fdf4; padding: 15px; border-left: 4px solid #16a34a; margin: 20px 0;'>
-                <p><strong>Course:</strong> {$vars['course_code']} - {$vars['course_name']}</p>
-                <p><strong>Time:</strong> {$vars['date_time']}</p>
-                <p><strong>Room:</strong> {$vars['room']}</p>
+                <p><strong>Course:</strong> {$course_code} - {$course_name}</p>
+                <p><strong>Time:</strong> {$date_time}</p>
+                <p><strong>Room:</strong> {$room}</p>
             </div>
             <footer style='margin-top: 30px; color: #666; font-size: 12px;'>
                 <p>&copy; 2025 KabaleClass - Kabale University</p>
@@ -146,12 +153,14 @@ class EmailService {
     
     // Template: Invitation
     private function invitationTemplate($vars) {
+        $role = $vars['role'] ?? 'User';
+        $acceptance_url = $vars['acceptance_url'] ?? 'https://kabaleclass.replit.dev/register.php';
         return "
         <html>
         <body style='font-family: Arial, sans-serif; color: #333;'>
             <h2 style='color: #1e40af;'>You're Invited to KabaleClass!</h2>
-            <p>You've been invited to join KabaleClass as a <strong>{$vars['role']}</strong>.</p>
-            <p><a href='{$vars['acceptance_url']}' style='background-color: #1e40af; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;'>Accept Invitation & Register</a></p>
+            <p>You've been invited to join KabaleClass as a <strong>{$role}</strong>.</p>
+            <p><a href='{$acceptance_url}' style='background-color: #1e40af; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;'>Accept Invitation & Register</a></p>
             <footer style='margin-top: 30px; color: #666; font-size: 12px;'>
                 <p>&copy; 2025 KabaleClass - Kabale University</p>
             </footer>
@@ -161,13 +170,16 @@ class EmailService {
     
     // Template: Attendance Reminder
     private function attendanceReminderTemplate($vars) {
+        $name = $vars['name'] ?? 'Student';
+        $course_code = $vars['course_code'] ?? 'Course';
+        $dashboard_url = $vars['dashboard_url'] ?? 'https://kabaleclass.replit.dev/dashboard.php';
         return "
         <html>
         <body style='font-family: Arial, sans-serif; color: #333;'>
             <h2 style='color: #1e40af;'>Mark Your Attendance</h2>
-            <p>Hi {$vars['name']},</p>
-            <p>Please remember to mark your attendance for <strong>{$vars['course_code']}</strong> today.</p>
-            <p><a href='{$vars['dashboard_url']}' style='background-color: #1e40af; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;'>Mark Attendance</a></p>
+            <p>Hi {$name},</p>
+            <p>Please remember to mark your attendance for <strong>{$course_code}</strong> today.</p>
+            <p><a href='{$dashboard_url}' style='background-color: #1e40af; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;'>Mark Attendance</a></p>
             <footer style='margin-top: 30px; color: #666; font-size: 12px;'>
                 <p>&copy; 2025 KabaleClass - Kabale University</p>
             </footer>
@@ -177,13 +189,15 @@ class EmailService {
     
     // Template: Password Reset
     private function passwordResetTemplate($vars) {
+        $name = $vars['name'] ?? 'User';
+        $reset_url = $vars['reset_url'] ?? 'https://kabaleclass.replit.dev/reset_password.php';
         return "
         <html>
         <body style='font-family: Arial, sans-serif; color: #333;'>
             <h2 style='color: #1e40af;'>Password Reset Request</h2>
-            <p>Hi {$vars['name']},</p>
+            <p>Hi {$name},</p>
             <p>You requested a password reset. Click the link below to reset your password:</p>
-            <p><a href='{$vars['reset_url']}' style='background-color: #1e40af; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;'>Reset Password</a></p>
+            <p><a href='{$reset_url}' style='background-color: #1e40af; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;'>Reset Password</a></p>
             <p style='color: #666; font-size: 12px;'>This link expires in 24 hours.</p>
             <footer style='margin-top: 30px; color: #666; font-size: 12px;'>
                 <p>&copy; 2025 KabaleClass - Kabale University</p>
