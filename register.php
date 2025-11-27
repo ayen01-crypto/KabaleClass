@@ -66,14 +66,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = 'Email already registered.';
         } else {
             $hash = password_hash($password, PASSWORD_DEFAULT);
-            $insert = $pdo->prepare('INSERT INTO users (name,email,password,role,course_id,year_of_study,coordinator_course_id,coordinator_year,faculty,department,course_unit,handling_year) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
-            $insert->execute([$name,$email,$hash,$role,$course_id,$year_of_study,$coordinator_course_id,$coordinator_year,$faculty,$department,$course_unit,$handling_year]);
+            $insert = $pdo->prepare('INSERT INTO users (name,email,password,role,course_id,year_of_study,coordinator_course_id,coordinator_year,faculty,department,course_unit,handling_year,programme_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)');
+            $insert->execute([$name,$email,$hash,$role,$course_id,$year_of_study,$coordinator_course_id,$coordinator_year,$faculty,$department,$course_unit,$handling_year,$course_id]);
             $newUserId = $pdo->lastInsertId();
             
-            // Auto-enroll student in their course
+            // Auto-enroll student in their course if exists
             if ($role === 'student' && $course_id) {
-                $en = $pdo->prepare('INSERT IGNORE INTO course_enrollments (course_id,student_id) VALUES (?,?)');
-                $en->execute([$course_id,$newUserId]);
+                try {
+                    $en = $pdo->prepare('INSERT OR IGNORE INTO course_enrollments (course_id,student_id) VALUES (?,?)');
+                    $en->execute([$course_id,$newUserId]);
+                } catch (Exception $e) {
+                    // Silently continue if enrollment fails
+                }
+            }
+            
+            // Send registration confirmation email
+            try {
+                require_once __DIR__ . '/includes/EmailService.php';
+                $config = require __DIR__ . '/config.php';
+                $emailService = new EmailService($pdo, $config);
+                $emailService->sendRegistrationEmail($email, $name, $role);
+            } catch (Exception $e) {
+                // Email sending failure should not block registration
+                error_log('Registration email error: ' . $e->getMessage());
             }
             
             // if invite token provided in POST, attempt to auto-enroll
