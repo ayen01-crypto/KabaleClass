@@ -142,5 +142,24 @@ The application includes an automated email service with the following features:
 - Email logging in notifications table
 - Target audience selected by programme_id in users table
 
+## E-Learning Platform Integration
+
+The system includes integrated access to Kabale University's e-learning platform at https://elearning.kab.ac.ug/
+
+**Features:**
+- Direct link from authenticated student dashboards
+- Quick access to course materials and lectures
+- Assignment submission and grading access
+- All students can access via the E-Learning menu after login
+- **Navigation**: Click "E-Learning" in the top navigation menu
+
+**E-Learning Page** (`/elearning.php`):
+- Central hub for e-learning access
+- Quick links to platform sections
+- Information about available resources
+- Direct URL to the main e-learning platform
+
+Students use their KabaleClass email credentials to log into the e-learning platform.
+
 ## Deployment
 Deployment is configured and ready. Use the Publish button in Replit to make your app live.

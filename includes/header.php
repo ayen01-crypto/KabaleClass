@@ -23,6 +23,7 @@
             <a href="/blog.php">Blog</a>
             <?php if (isset($_SESSION['user'])): ?>
                 <a href="/dashboard.php">Dashboard</a>
+                <a href="/elearning.php">E-Learning</a>
                 <a href="/logout.php">Logout</a>
             <?php else: ?>
                 <a href="/login.php">Login</a>
