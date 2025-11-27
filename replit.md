@@ -35,15 +35,15 @@ The project originally used MySQL but has been converted to SQLite for the Repli
 - **Password**: Password123!
 
 ### Features
-- Email-restricted registration (@kab.ac.ug only)
+- Email-restricted registration (@kab.ac.ug only) with faculty/programme selection
 - Role-based dashboards (student, lecturer, coordinator)
-- Course management
 - Lecture scheduling
 - Attendance tracking
 - Announcements system
 - Email notifications (PHPMailer)
 - Blog system
 - Invitation system for students and lecturers
+- 8 Faculties with 92 programmes (pre-defined, assigned at registration)
 
 ## Recent Changes
 - **Nov 27, 2025**: Initial Replit setup and fixes

@@ -92,15 +92,6 @@ require __DIR__ . '/includes/header.php';
                 
         <?php elseif ($user['role'] === 'coordinator'): ?>
                 <div class="dashboard-card">
-                    <h3 class="card-title">📚 Course Management</h3>
-                    <p class="card-description">Create, edit, and manage courses across the university. Set up course structures and requirements.</p>
-                    <div class="card-actions">
-                        <a href="coordinator/courses.php">Manage Courses</a>
-                        <a href="coordinator/create_course.php" class="btn-secondary">Create Course</a>
-                    </div>
-                </div>
-                
-                <div class="dashboard-card">
                     <h3 class="card-title">📅 Lecture Scheduling</h3>
                     <p class="card-description">Schedule lectures, assign rooms, and manage the academic calendar for all courses.</p>
                     <div class="card-actions">
