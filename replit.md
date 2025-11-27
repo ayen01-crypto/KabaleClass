@@ -48,7 +48,7 @@ The project originally used MySQL but has been converted to SQLite for the Repli
 - 8 Faculties with 92 programmes (pre-defined, assigned at registration)
 
 ## Recent Changes
-- **Nov 27, 2025**: Complete Replit setup
+- **Nov 27, 2025**: Complete Replit setup & Registration System Refactor
   - Installed PHP 8.4 with required extensions (PDO, SQLite, mbstring, curl, openssl)
   - Converted MySQL database to SQLite
   - Created router.php for PHP built-in server
@@ -57,18 +57,43 @@ The project originally used MySQL but has been converted to SQLite for the Repli
   - Created coordinator seed account
   - Fixed asset paths (removed `/Kabale Class/` prefix)
   - Added faculties table (8 faculties)
-  - Added programmes table with 92 academic programmes (assigned at registration)
+  - Seeded 92 academic programmes from Kabale University across all faculties
   - Created courses table for semester-based course offerings
   - Fixed undefined array key warnings with proper isset() checks
   - Created blog tables (blogs, blog_categories, blog_category_assignments)
   - Fixed SQLite compatibility: replaced MySQL's NOW() with CURRENT_TIMESTAMP
-  - Removed unnecessary coordinator course management (programmes assigned at registration)
+  - **Refactored Registration System (NEW):**
+    - Removed course/year selection from student registration
+    - Students now select programme of study directly (92 options)
+    - Simplified student data collection (only name, email, password, programme)
+    - Coordinators handle course enrollment AFTER registration
+    - Removed auto-enrollment in courses (coordinators control this)
+    - Created API endpoint: `/api/get_programmes_by_faculty.php`
+
+## Registration & Student Enrolment
+
+**Student Registration Flow:**
+- Select Faculty, then Programme (cascading dropdown)
+- NO course selection during registration
+- Courses are managed by Coordinators and Lecturers
+- Students enroll in courses after registration (coordinator assigns)
+
+**Student Data:**
+- Role-based registration: Student, Lecturer, Coordinator
+- Students store: name, email, password, role, programme_id
+- Lecturers store: faculty, department, course_unit, handling_year
+- Coordinators manage: course assignments and semester structure
 
 ## Architecture
-- **Frontend**: PHP with custom CSS (assets/style.css)
+- **Frontend**: PHP with custom CSS (assets/style.css), AJAX for dynamic dropdowns
 - **Backend**: PHP with PDO for database access
-- **Database**: SQLite (originally MySQL)
+- **Database**: SQLite (8 faculties, 92 programmes, courses table)
 - **Email**: PHPMailer (optional, falls back to PHP mail())
+
+## Key API Endpoints
+- `GET /api/get_programmes_by_faculty.php?faculty_id=X` - Returns programmes for a faculty (used for cascading dropdowns)
+- `GET /api/upcoming_lectures.php` - Returns upcoming lectures
+- `GET /api/auto_send_announcements.php` - Sends queued announcements
 
 ## Development
 The application runs on PHP's built-in development server configured to listen on 0.0.0.0:5000. The workflow "Start PHP Server" automatically starts the server.

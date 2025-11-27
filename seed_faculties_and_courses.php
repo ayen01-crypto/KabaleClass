@@ -140,7 +140,7 @@ $faculties_data = [
 
 try {
     $faculty_stmt = $pdo->prepare('INSERT INTO faculties (name, description) VALUES (?, ?)');
-    $course_stmt = $pdo->prepare('INSERT INTO courses (course_code, course_name, semester, faculty_id) VALUES (?, ?, ?, ?)');
+    $course_stmt = $pdo->prepare('INSERT INTO courses (course_code, course_name, semester) VALUES (?, ?, ?)');
     
     foreach ($faculties_data as $faculty_data) {
         // Check if faculty exists
@@ -165,8 +165,7 @@ try {
                 $course_stmt->execute([
                     $course['code'],
                     $course['name'],
-                    'Fall 2024',
-                    $faculty_id
+                    'Fall 2024'
                 ]);
                 echo "  ✓ Added: {$course['code']} - {$course['name']}\n";
             }

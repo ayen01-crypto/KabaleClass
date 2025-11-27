@@ -3,14 +3,15 @@ require __DIR__ . '/includes/db.php';
 ensure_session();
 $errors = [];
 $invite = null;
-$courses = [];
+$faculties = [];
 
-// Fetch all courses for dropdown
+// Fetch all faculties for student registration
+$faculties = [];
 try {
-    $stmt = $pdo->query('SELECT course_id, course_code, course_name FROM courses ORDER BY course_code');
-    $courses = $stmt->fetchAll();
+    $stmt = $pdo->query('SELECT faculty_id, name FROM faculties ORDER BY name');
+    $faculties = $stmt->fetchAll();
 } catch (Exception $e) {
-    $errors[] = 'Unable to load courses. Please try again later.';
+    $errors[] = 'Unable to load faculties. Please try again later.';
 }
 
 if (!empty($_GET['invite'])) {
@@ -25,8 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
     $role = $_POST['role'] ?? 'student';
-    $course_id = !empty($_POST['course_id']) ? (int)$_POST['course_id'] : null;
-    $year_of_study = !empty($_POST['year_of_study']) ? (int)$_POST['year_of_study'] : null;
+    $course_id = !empty($_POST['programme_id']) ? (int)$_POST['programme_id'] : null;
     $coordinator_course_id = !empty($_POST['coordinator_course_id']) ? (int)$_POST['coordinator_course_id'] : null;
     $coordinator_year = !empty($_POST['coordinator_year']) ? (int)$_POST['coordinator_year'] : null;
     $faculty = trim($_POST['faculty'] ?? '');
@@ -39,12 +39,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if (strlen($password) < 8) $errors[] = 'Password must be at least 8 characters.';
     
-    // Validate course and year based on role
+    // Validate based on role
     if ($role === 'student') {
-        if (!$course_id) $errors[] = 'Please select your course.';
-        if (!$year_of_study || $year_of_study < 1 || $year_of_study > 5) {
-            $errors[] = 'Please select a valid year of study (1-5).';
-        }
+        if (!$course_id) $errors[] = 'Please select your programme of study.';
     } elseif ($role === 'coordinator') {
         if (!$coordinator_course_id) $errors[] = 'Please select the course you will coordinate.';
         if (!$coordinator_year || $coordinator_year < 1 || $coordinator_year > 5) {
@@ -66,19 +63,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = 'Email already registered.';
         } else {
             $hash = password_hash($password, PASSWORD_DEFAULT);
-            $insert = $pdo->prepare('INSERT INTO users (name,email,password,role,course_id,year_of_study,coordinator_course_id,coordinator_year,faculty,department,course_unit,handling_year,programme_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)');
-            $insert->execute([$name,$email,$hash,$role,$course_id,$year_of_study,$coordinator_course_id,$coordinator_year,$faculty,$department,$course_unit,$handling_year,$course_id]);
+            $insert = $pdo->prepare('INSERT INTO users (name,email,password,role,course_id,coordinator_course_id,coordinator_year,faculty,department,course_unit,handling_year,programme_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
+            $insert->execute([$name,$email,$hash,$role,$course_id,$coordinator_course_id,$coordinator_year,$faculty,$department,$course_unit,$handling_year,$course_id]);
             $newUserId = $pdo->lastInsertId();
-            
-            // Auto-enroll student in their course if exists
-            if ($role === 'student' && $course_id) {
-                try {
-                    $en = $pdo->prepare('INSERT OR IGNORE INTO course_enrollments (course_id,student_id) VALUES (?,?)');
-                    $en->execute([$course_id,$newUserId]);
-                } catch (Exception $e) {
-                    // Silently continue if enrollment fails
-                }
-            }
             
             // Send registration confirmation email
             try {
@@ -87,23 +74,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $emailService = new EmailService($pdo, $config);
                 $emailService->sendRegistrationEmail($email, $name, $role);
             } catch (Exception $e) {
-                // Email sending failure should not block registration
                 error_log('Registration email error: ' . $e->getMessage());
             }
             
-            // if invite token provided in POST, attempt to auto-enroll
+            // Handle invite enrollment if provided
             if (!empty($_POST['invite_token'])) {
                 $t = $_POST['invite_token'];
                 $stmt2 = $pdo->prepare('SELECT * FROM invites WHERE token = ? AND used = 0 AND (expires_at IS NULL OR expires_at > NOW())');
                 $stmt2->execute([$t]);
                 $inv = $stmt2->fetch();
                 if ($inv) {
-                    // enroll student
-                    $en = $pdo->prepare('INSERT IGNORE INTO course_enrollments (course_id,student_id) VALUES (?,?)');
-                    $en->execute([$inv['course_id'],$newUserId]);
-                    // mark invite used
-                    $upd = $pdo->prepare('UPDATE invites SET used = 1 WHERE invite_id = ?');
-                    $upd->execute([$inv['invite_id']]);
+                    try {
+                        $en = $pdo->prepare('INSERT OR IGNORE INTO course_enrollments (course_id,student_id) VALUES (?,?)');
+                        $en->execute([$inv['course_id'],$newUserId]);
+                        $upd = $pdo->prepare('UPDATE invites SET used = 1 WHERE invite_id = ?');
+                        $upd->execute([$inv['invite_id']]);
+                    } catch (Exception $e) {
+                        error_log('Invite enrollment error: ' . $e->getMessage());
+                    }
                 }
             }
             $_SESSION['user'] = [ 'id'=>$newUserId, 'email'=>$email, 'name'=>$name, 'role'=>$role ];
@@ -161,27 +149,22 @@ require __DIR__ . '/includes/header.php';
                 <!-- Student Fields -->
                 <div id="student-fields" class="role-specific-fields">
                     <div class="form-group">
-                        <label for="course_id">Course of Study</label>
-                        <select id="course_id" name="course_id">
-                            <option value="">Select your course...</option>
-                            <?php foreach ($courses as $course): ?>
-                                <option value="<?php echo $course['course_id']; ?>" 
-                                        <?php echo (($_POST['course_id'] ?? '') == $course['course_id']) ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($course['course_code'] . ' - ' . $course['course_name']); ?>
+                        <label for="programme_id">Programme of Study</label>
+                        <select id="programme_id" name="programme_id" required>
+                            <option value="">Select your programme...</option>
+                            <?php
+                            try {
+                                $programmes = $pdo->query('SELECT course_id, course_code, course_name FROM courses ORDER BY course_code')->fetchAll();
+                                foreach ($programmes as $p):
+                            ?>
+                                <option value="<?php echo $p['course_id']; ?>" 
+                                        <?php echo (($_POST['programme_id'] ?? '') == $p['course_id']) ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($p['course_code'] . ' - ' . $p['course_name']); ?>
                                 </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="year_of_study">Year of Study</label>
-                        <select id="year_of_study" name="year_of_study">
-                            <option value="">Select year...</option>
-                            <option value="1" <?php echo (($_POST['year_of_study'] ?? '') == '1') ? 'selected' : ''; ?>>Year 1</option>
-                            <option value="2" <?php echo (($_POST['year_of_study'] ?? '') == '2') ? 'selected' : ''; ?>>Year 2</option>
-                            <option value="3" <?php echo (($_POST['year_of_study'] ?? '') == '3') ? 'selected' : ''; ?>>Year 3</option>
-                            <option value="4" <?php echo (($_POST['year_of_study'] ?? '') == '4') ? 'selected' : ''; ?>>Year 4</option>
-                            <option value="5" <?php echo (($_POST['year_of_study'] ?? '') == '5') ? 'selected' : ''; ?>>Year 5</option>
+                            <?php 
+                                endforeach;
+                            } catch (Exception $e) {}
+                            ?>
                         </select>
                     </div>
                 </div>
@@ -192,12 +175,19 @@ require __DIR__ . '/includes/header.php';
                         <label for="coordinator_course_id">Course to Coordinate</label>
                         <select id="coordinator_course_id" name="coordinator_course_id">
                             <option value="">Select course to coordinate...</option>
-                            <?php foreach ($courses as $course): ?>
+                            <?php 
+                            try {
+                                $courses = $pdo->query('SELECT course_id, course_code, course_name FROM courses ORDER BY course_code')->fetchAll();
+                                foreach ($courses as $course): 
+                            ?>
                                 <option value="<?php echo $course['course_id']; ?>" 
                                         <?php echo (($_POST['coordinator_course_id'] ?? '') == $course['course_id']) ? 'selected' : ''; ?>>
                                     <?php echo htmlspecialchars($course['course_code'] . ' - ' . $course['course_name']); ?>
                                 </option>
-                            <?php endforeach; ?>
+                            <?php 
+                                endforeach;
+                            } catch (Exception $e) {}
+                            ?>
                         </select>
                     </div>
                     
@@ -234,14 +224,14 @@ require __DIR__ . '/includes/header.php';
                     
                     <div class="form-group">
                         <label for="department">Department</label>
-                        <input type="text" id="department" name="department" required 
+                        <input type="text" id="department" name="department" 
                                value="<?php echo htmlspecialchars($_POST['department'] ?? ''); ?>" 
                                placeholder="Enter your department">
                     </div>
                     
                     <div class="form-group">
                         <label for="course_unit">Course Unit Handling</label>
-                        <input type="text" id="course_unit" name="course_unit" required 
+                        <input type="text" id="course_unit" name="course_unit" 
                                value="<?php echo htmlspecialchars($_POST['course_unit'] ?? ''); ?>" 
                                placeholder="Enter the course unit you are handling">
                     </div>
@@ -283,12 +273,10 @@ function toggleRoleFields() {
     const coordinatorFields = document.getElementById('coordinator-fields');
     const lecturerFields = document.getElementById('lecturer-fields');
     
-    // Hide all role-specific fields first
     studentFields.style.display = 'none';
     coordinatorFields.style.display = 'none';
     lecturerFields.style.display = 'none';
     
-    // Show relevant fields based on role
     if (role === 'student') {
         studentFields.style.display = 'block';
     } else if (role === 'coordinator') {
@@ -298,7 +286,6 @@ function toggleRoleFields() {
     }
 }
 
-// Initialize on page load
 document.addEventListener('DOMContentLoaded', function() {
     toggleRoleFields();
 });
