@@ -65,8 +65,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = 'Email already registered.';
         } else {
             $hash = password_hash($password, PASSWORD_DEFAULT);
-            $insert = $pdo->prepare('INSERT INTO users (name,email,password,role,course_id,coordinator_course_id,coordinator_year,faculty,department,course_unit,handling_year,programme_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
-            $insert->execute([$name,$email,$hash,$role,$course_id,$coordinator_course_id,$coordinator_year,$faculty,$department,$course_unit,$handling_year,$course_id]);
+            $insert = $pdo->prepare('INSERT INTO users (name,email,password,role,faculty_id,course_id,programme_id,coordinator_course_id,coordinator_year,faculty,department,course_unit,handling_year) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)');
+            $insert->execute([$name,$email,$hash,$role,$faculty_id,$course_id,$course_id,$coordinator_course_id,$coordinator_year,$faculty,$department,$course_unit,$handling_year]);
             $newUserId = $pdo->lastInsertId();
             
             // Send registration confirmation email
