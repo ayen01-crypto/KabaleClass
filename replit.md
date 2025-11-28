@@ -70,6 +70,13 @@ The project uses SQLite for the Replit environment. The database file is located
 - Students offering the same programme can see all available courses
 
 ## Recent Changes
+- **Nov 28, 2025**: Undefined Array Key Warnings Fixed + Course Database Complete
+  - ✅ Fixed undefined array key warnings in course_management.php (lines 20, 26, 38)
+  - ✅ SQL query now properly selects u.coordinator_course_id from users table
+  - ✅ Added isset() checks for safe array key access
+  - ✅ Courses database table fully operational (15 columns including course_id, course_code, course_name, programme_id, semester, academic_year, faculty_id)
+  - ✅ Course management system working perfectly
+
 - **Nov 28, 2025**: Complete System - All Features Working
   - ✅ Fixed SQLite compatibility - replaced MySQL NOW() with CURRENT_TIMESTAMP
   - ✅ Fixed SQLite datetime functions in attendance queries
