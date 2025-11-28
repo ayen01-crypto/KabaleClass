@@ -211,5 +211,21 @@ The system includes integrated access to Kabale University's e-learning platform
 
 Students use their KabaleClass email credentials to log into the e-learning platform.
 
+## Admin Panel
+
+**Coordinator Assignment** (`/admin/assign_coordinators.php`):
+- Access restricted to coordinators only
+- Promote registered students to coordinator roles
+- Assign courses and years to new coordinators
+- View all available students for promotion
+- Real-time updates with success/error messages
+
+**Features:**
+- Search and select students from dropdown
+- Choose course to coordinate
+- Select year (1-5) to coordinate
+- Automatic role update in database
+- Display list of all unassigned students
+
 ## Deployment
 Deployment is configured and ready. Use the Publish button in Replit to make your app live.

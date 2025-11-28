@@ -111,6 +111,14 @@ require __DIR__ . '/includes/header.php';
                 </div>
                 
                 <div class="dashboard-card">
+                    <h3 class="card-title">🎓 Assign Coordinators</h3>
+                    <p class="card-description">Promote registered students to coordinator roles and assign their courses and years.</p>
+                    <div class="card-actions">
+                        <a href="admin/assign_coordinators.php">Manage Coordinators</a>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card">
                     <h3 class="card-title">📢 Communications</h3>
                     <p class="card-description">Send announcements to students and lecturers, and manage university-wide communications.</p>
                     <div class="card-actions">
