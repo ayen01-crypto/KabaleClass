@@ -60,7 +60,8 @@ require __DIR__ . '/includes/header.php';
                     <h3 class="card-title">📚 My Courses</h3>
                     <p class="card-description">Access your enrolled courses and view course materials, assignments, and announcements.</p>
                     <div class="card-actions">
-                        <a href="student/attendance.php">View Courses</a>
+                        <a href="student/view_courses.php">View All Courses</a>
+                        <a href="student/attendance.php" class="btn-secondary">Mark Attendance</a>
                     </div>
                 </div>
                 

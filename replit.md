@@ -53,6 +53,22 @@ The project uses SQLite for the Replit environment. The database file is located
   - Faculty of Education (10 programmes)
   - School of Medicine (12 programmes)
 
+## Course Management System
+
+**Coordinator Features** (`/coordinator/course_management.php`):
+- Manage students enrolled in their assigned course
+- Add/remove students from the course
+- View all lecturers teaching the course
+- Automatic course information management
+- ✅ Fixed undefined array key warnings with proper isset() checks
+
+**Student Course View** (`/student/view_courses.php`):
+- Browse all available courses in their programme
+- See course information (code, name, description)
+- View enrollment status
+- Access from dashboard under "My Courses"
+- Students offering the same programme can see all available courses
+
 ## Recent Changes
 - **Nov 28, 2025**: Complete System - All Features Working
   - ✅ Fixed SQLite compatibility - replaced MySQL NOW() with CURRENT_TIMESTAMP
@@ -237,16 +253,19 @@ Students use their KabaleClass email credentials to log into the e-learning plat
 ✅ **KabaleClass is FULLY OPERATIONAL and READY TO DEPLOY**
 
 All features tested and working:
-- User registration for all three roles (Students, Lecturers, Coordinators)
-- Profile management with picture upload
-- Email notifications system
-- E-Learning platform integration
-- Admin coordinator assignment panel
-- Attendance tracking
-- Lecture scheduling
-- Blog system
-- All SQL queries optimized for SQLite
-- All PHP errors and warnings resolved
+- ✅ User registration for all three roles (Students, Lecturers, Coordinators)
+- ✅ Profile management with picture upload
+- ✅ Email notifications system
+- ✅ E-Learning platform integration
+- ✅ Admin coordinator assignment panel
+- ✅ Course management system (Coordinators add/manage courses)
+- ✅ Student course discovery (View available courses in programme)
+- ✅ Attendance tracking
+- ✅ Lecture scheduling
+- ✅ Blog system
+- ✅ All SQL queries optimized for SQLite
+- ✅ All PHP errors and warnings resolved
+- ✅ Undefined array key warnings fixed with proper isset() checks
 
 ## Deployment
 Deployment is configured and ready. Use the Publish button in Replit to make your app live.
