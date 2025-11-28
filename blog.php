@@ -236,7 +236,7 @@ require __DIR__ . '/includes/header.php';
                             <div style="display: flex; align-items: center; gap: 0.5rem;">
                                 <span style="font-size: 0.875rem;">👁️</span>
                                 <span style="color: var(--text-secondary); font-size: 0.875rem;">
-                                    <?php echo number_format($blog['views']); ?> views
+                                    <?php echo number_format($blog['views'] ?? 0); ?> views
                                 </span>
                             </div>
                         </div>
