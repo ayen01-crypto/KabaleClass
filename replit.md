@@ -54,12 +54,16 @@ The project uses SQLite for the Replit environment. The database file is located
   - School of Medicine (12 programmes)
 
 ## Recent Changes
-- **Nov 28, 2025**: Complete Registration System for All Entities
+- **Nov 28, 2025**: Complete Registration System + Profile Management + Email Notifications
   - ✅ Fixed faculty_id storage for student registration
   - ✅ Fixed EmailService undefined array key warnings (all 10+ warnings resolved)
   - ✅ Verified registration works for all three roles: Student, Lecturer, Coordinator
   - ✅ All role-specific fields properly stored in database
   - ✅ E-Learning platform integration complete with navigation
+  - ✅ **Profile picture upload** - All users can upload/change profile pictures (JPEG, PNG, GIF, WebP, max 5MB)
+  - ✅ **Profile page** (`/profile.php`) - View and manage all profile information
+  - ✅ **Email notifications system** - Sends emails for registration, announcements, lectures, attendance, invites, password reset
+  - ✅ **Profile navigation link** - Quick access to profile from top navigation
   
 - **Nov 27, 2025**: Complete Replit setup & Registration System Refactor
   - Installed PHP 8.4 with required extensions (PDO, SQLite, mbstring, curl, openssl)
@@ -148,6 +152,45 @@ The application includes an automated email service with the following features:
 - Auto-send announcements API at `/api/auto_send_announcements.php`
 - Email logging in notifications table
 - Target audience selected by programme_id in users table
+
+## Profile Management System
+
+**Profile Picture Upload** (`/profile.php`):
+- All users can upload profile pictures
+- Supported formats: JPEG, PNG, GIF, WebP
+- Maximum file size: 5MB
+- Automatic old picture deletion
+- Real-time upload feedback with progress
+
+**Profile Page Features**:
+- View and manage personal information
+- Display profile picture with upload option
+- View role-specific academic/coordination information
+- All user data displayed (name, email, faculty, department, etc.)
+- Navigation link: "Profile" in top menu
+
+## Email Notification System
+
+The system automatically sends emails for various user activities:
+
+**Email Types Supported:**
+1. **Registration Confirmation** - Sent when users register
+2. **Announcement Notifications** - Sent to programme/class about new announcements
+3. **Lecture Reminders** - Sent before scheduled lectures
+4. **Attendance Reminders** - Encourage students to mark attendance
+5. **Invitation Emails** - Sent when users are invited to courses
+6. **Password Reset** - Sent for password recovery
+
+**SMTP Configuration:**
+- Optional SMTP setup in `config.local.php` under `smtp` key
+- Fallback to PHP mail() if SMTP unavailable
+- All emails logged in notifications table
+
+**Automatic Triggers:**
+- User registration → Confirmation email sent
+- Announcement creation → Programme students notified
+- Lecture scheduling → Participants reminded
+- Invitation issued → Invited user notified
 
 ## E-Learning Platform Integration
 
