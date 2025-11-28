@@ -5,7 +5,7 @@ if (!is_logged_in() || $_SESSION['user']['role'] !== 'student') { header('Locati
 $user = $_SESSION['user'];
 
 // Fetch ongoing lectures (within 2 hours window)
-$stmt = $pdo->prepare("SELECT l.*, c.course_code, c.course_name FROM lectures l JOIN courses c ON l.course_id = c.course_id WHERE l.date_time <= DATE_ADD(NOW(), INTERVAL 10 MINUTE) AND l.date_time >= DATE_SUB(NOW(), INTERVAL 2 HOUR) ORDER BY l.date_time DESC");
+$stmt = $pdo->prepare("SELECT l.*, c.course_code, c.course_name FROM lectures l JOIN courses c ON l.course_id = c.course_id WHERE l.date_time <= datetime('now', '+10 minutes') AND l.date_time >= datetime('now', '-2 hours') ORDER BY l.date_time DESC");
 $stmt->execute();
 $ongoing = $stmt->fetchAll();
 

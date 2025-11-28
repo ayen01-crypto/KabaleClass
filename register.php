@@ -16,7 +16,7 @@ try {
 
 if (!empty($_GET['invite'])) {
     $t = $_GET['invite'];
-    $stmt = $pdo->prepare('SELECT * FROM invites WHERE token = ? AND used = 0 AND (expires_at IS NULL OR expires_at > NOW())');
+    $stmt = $pdo->prepare('SELECT * FROM invites WHERE token = ? AND used = 0 AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)');
     $stmt->execute([$t]);
     $invite = $stmt->fetch();
 }
@@ -82,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Handle invite enrollment if provided
             if (!empty($_POST['invite_token'])) {
                 $t = $_POST['invite_token'];
-                $stmt2 = $pdo->prepare('SELECT * FROM invites WHERE token = ? AND used = 0 AND (expires_at IS NULL OR expires_at > NOW())');
+                $stmt2 = $pdo->prepare('SELECT * FROM invites WHERE token = ? AND used = 0 AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)');
                 $stmt2->execute([$t]);
                 $inv = $stmt2->fetch();
                 if ($inv) {

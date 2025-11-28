@@ -15,7 +15,7 @@ try {
     $token = bin2hex(openssl_random_pseudo_bytes(16));
 }
 $expires = date('Y-m-d H:i:s', strtotime('+7 days'));
-$ins = $pdo->prepare('INSERT INTO invites (email,course_id,token,expires_at,sent_at) VALUES (?,?,?,?,NOW())');
+$ins = $pdo->prepare('INSERT INTO invites (email,course_id,token,expires_at,sent_at) VALUES (?,?,?,?,CURRENT_TIMESTAMP)');
 $ins->execute([$email,$course_id,$token,$expires]);
 
 // build a register URL with the token

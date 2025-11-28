@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (empty($ids)) { header('Location: invites.php?msg=invalid'); exit; }
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
         if ($action === 'bulk_expire') {
-            $sql = "UPDATE invites SET expires_at = NOW() WHERE invite_id IN ($placeholders)";
+            $sql = "UPDATE invites SET expires_at = CURRENT_TIMESTAMP WHERE invite_id IN ($placeholders)";
             $stmt = $pdo->prepare($sql);
             if ($stmt->execute($ids)) { header('Location: invites.php?msg=bulk_expired'); exit; }
             header('Location: invites.php?msg=err'); exit;
@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute($ids);
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
             $newExpires = date('Y-m-d H:i:s', strtotime('+7 days'));
-            $u = $pdo->prepare('UPDATE invites SET expires_at = ?, sent_at = NOW(), used = 0 WHERE invite_id = ?');
+            $u = $pdo->prepare('UPDATE invites SET expires_at = ?, sent_at = CURRENT_TIMESTAMP, used = 0 WHERE invite_id = ?');
             foreach ($rows as $inv) {
                 $u->execute([$newExpires, $inv['invite_id']]);
                 $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($invite_id <= 0) { header('Location: invites.php?msg=invalid'); exit; }
 
     if ($action === 'expire') {
-        $upd = $pdo->prepare('UPDATE invites SET expires_at = NOW() WHERE invite_id = ?');
+        $upd = $pdo->prepare('UPDATE invites SET expires_at = CURRENT_TIMESTAMP WHERE invite_id = ?');
         if ($upd->execute([$invite_id])) { header('Location: invites.php?msg=expired'); exit; }
         header('Location: invites.php?msg=err'); exit;
     }
@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $inv = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!$inv) { header('Location: invites.php?msg=notfound'); exit; }
         $newExpires = date('Y-m-d H:i:s', strtotime('+7 days'));
-        $u = $pdo->prepare('UPDATE invites SET expires_at = ?, sent_at = NOW(), used = 0 WHERE invite_id = ?');
+        $u = $pdo->prepare('UPDATE invites SET expires_at = ?, sent_at = CURRENT_TIMESTAMP, used = 0 WHERE invite_id = ?');
         $u->execute([$newExpires, $invite_id]);
         $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
         $host = $_SERVER['HTTP_HOST'];
